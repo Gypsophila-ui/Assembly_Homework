@@ -1,0 +1,166 @@
+Microsoft (R) Macro Assembler Version 6.11		    10/27/25 09:00:28
+tempfile.asm						     Page 1 - 1
+
+
+				.MODEL SMALL
+				.STACK 100h
+
+ 0000				.DATA
+ 0000 69 6E 70 75 74 20		    msg_input   DB 'input a number between 1 and 100 :$'
+       61 20 6E 75 6D 62
+       65 72 20 62 65 74
+       77 65 65 6E 20 31
+       20 61 6E 64 20 31
+       30 30 20 3A 24
+ 0023 0D 0A 54 68 65 20		    msg_output  DB 0Dh,0Ah,'The sum is : $'
+       73 75 6D 20 69 73
+       20 3A 20 24
+ 0033 0000			    num         DW ?
+ 0035 0000			    sum         DW 0
+ 0037  0006 [			    result      DB 6 DUP('$')
+        24
+       ]
+
+ 0000				.CODE
+ 0000				START:
+ 0000  B8 ---- R		    MOV AX, @DATA
+ 0003  8E D8			    MOV DS, AX
+
+ 0005  BA 0000 R		    MOV DX, OFFSET msg_input
+ 0008  B4 09			    MOV AH, 09h
+ 000A  CD 21			    INT 21H
+
+ 000C  33 C9			    XOR CX, CX       ; 清空AX用于结果
+				    
+ 000E				READ_LOOP:
+ 000E  B4 01			    MOV AH, 01H      ; 读键盘字符
+ 0010  CD 21			    INT 21H
+ 0012  3C 0D			    CMP AL, 0DH      ; 回车键结束
+ 0014  74 15			    JE  INPUT_DONE
+ 0016  2C 30			    SUB AL, '0'      ; 转换为数值
+ 0018  3C 39			    CMP AL, '9'
+ 001A  77 F2			    JA  READ_LOOP    ; 忽略非数字
+ 001C  8A D8			    MOV BL, AL       ; 保存当前数字
+ 001E  8B C1			    MOV AX, CX
+ 0020  B9 000A			    MOV CX, 10
+ 0023  F7 E1			    MUL CX
+ 0025  03 C3			    ADD AX, BX       ;; AX += 当前数字
+ 0027  8B C8			    MOV CX, AX     
+ 0029  EB E3			    JMP READ_LOOP
+
+ 002B				 INPUT_DONE:
+ 002B  8B C1			    MOV AX, CX
+ 002D  A3 0033 R		    MOV num, AX
+ 0030  8B C8			    MOV CX, AX
+ 0032  BB 0001			    MOV BX, 1
+ 0035  33 C0			    XOR AX, AX
+
+ 0037				SUM_LOOP:
+ 0037  03 C3			    ADD AX, BX
+ 0039  43			    INC BX
+ 003A  E2 FB			    LOOP SUM_LOOP
+ 003C  A3 0035 R		    MOV sum, AX
+ 003F  8D 16 0023 R		    LEA DX, msg_output
+ 0043  B4 09			    MOV AH, 09h
+ 0045  CD 21			    INT 21h
+ 0047  A1 0035 R		    MOV AX, sum
+ 004A  E8 0004			    CALL PRINT_DECIMAL
+ 004D  B4 4C			    MOV AH, 4Ch
+ 004F  CD 21			    INT 21h
+
+ 0051				PRINT_DECIMAL PROC
+ 0051  50			    PUSH AX
+ 0052  53			    PUSH BX
+ 0053  51			    PUSH CX
+ 0054  52			    PUSH DX
+ 0055  33 C9			    XOR CX, CX
+ 0057  BB 000A			    MOV BX, 10
+
+ 005A				CONVERT_LOOP:
+ 005A  33 D2			    XOR DX, DX
+ 005C  F7 F3			    DIV BX
+ 005E  52			    PUSH DX
+ 005F  41			    INC CX
+ 0060  83 F8 00			    CMP AX, 0
+ 0063  75 F5			    JNE CONVERT_LOOP
+
+ 0065				PRINT_LOOP:
+ 0065  5A			    POP DX
+ 0066  80 C2 30			    ADD DL, '0'
+ 0069  B4 02			    MOV AH, 02h
+ 006B  CD 21			    INT 21h
+ 006D  E2 F6			    LOOP PRINT_LOOP
+ 006F  5A			    POP DX
+ 0070  59			    POP CX
+ 0071  5B			    POP BX
+ 0072  58			    POP AX
+ 0073  C3			    RET
+
+ 0074				PRINT_DECIMAL ENDP
+
+				END START
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Microsoft (R) Macro Assembler Version 6.11		    10/27/25 09:00:28
+tempfile.asm						     Symbols 2 - 1
+
+
+
+
+Segments and Groups:
+
+                N a m e                 Size     Length   Align   Combine Class
+
+DGROUP . . . . . . . . . . . . .	GROUP
+_DATA  . . . . . . . . . . . . .	16 Bit	 003D	  Word	  Public  'DATA'	
+STACK  . . . . . . . . . . . . .	16 Bit	 0100	  Para	  Stack	  'STACK'	 
+_TEXT  . . . . . . . . . . . . .	16 Bit	 0074	  Word	  Public  'CODE'	
+
+
+Procedures,  parameters and locals:
+
+                N a m e                 Type     Value    Attr
+
+PRINT_DECIMAL  . . . . . . . . .	P Near	 0051	  _TEXT	Length= 0023 Public
+  CONVERT_LOOP . . . . . . . . .	L Near	 005A	  _TEXT	
+  PRINT_LOOP . . . . . . . . . .	L Near	 0065	  _TEXT	
+
+
+Symbols:
+
+                N a m e                 Type     Value    Attr
+
+@CodeSize  . . . . . . . . . . .	Number	 0000h	 
+@DataSize  . . . . . . . . . . .	Number	 0000h	 
+@Interface . . . . . . . . . . .	Number	 0000h	 
+@Model . . . . . . . . . . . . .	Number	 0002h	 
+@code  . . . . . . . . . . . . .	Text   	 _TEXT
+@data  . . . . . . . . . . . . .	Text   	 DGROUP
+@fardata?  . . . . . . . . . . .	Text   	 FAR_BSS
+@fardata . . . . . . . . . . . .	Text   	 FAR_DATA
+@stack . . . . . . . . . . . . .	Text   	 DGROUP
+INPUT_DONE . . . . . . . . . . .	L Near	 002B	  _TEXT	
+READ_LOOP  . . . . . . . . . . .	L Near	 000E	  _TEXT	
+START  . . . . . . . . . . . . .	L Near	 0000	  _TEXT	
+SUM_LOOP . . . . . . . . . . . .	L Near	 0037	  _TEXT	
+msg_input  . . . . . . . . . . .	Byte	 0000	  _DATA	
+msg_output . . . . . . . . . . .	Byte	 0023	  _DATA	
+num  . . . . . . . . . . . . . .	Word	 0033	  _DATA	
+result . . . . . . . . . . . . .	Byte	 0037	  _DATA	
+sum  . . . . . . . . . . . . . .	Word	 0035	  _DATA	
+
+	   0 Warnings
+	   0 Errors

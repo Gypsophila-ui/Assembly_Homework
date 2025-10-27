@@ -1,0 +1,19 @@
+DATAS SEGMENT
+    Hello DB 'Hello world!', 0dh, 0ah, '$' 
+DATAS ENDS
+
+.MODEL SMALL
+.STACK 100H
+
+CODES SEGMENT
+
+START:
+    MOV AX,DATAS
+    MOV DS,AX
+    MOV DX, offset Hello
+    MOV AH, 9
+    INT 21H
+    MOV AH,4CH
+    INT 21H
+CODES ENDS
+    END START

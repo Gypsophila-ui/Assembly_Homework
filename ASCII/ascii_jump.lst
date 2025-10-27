@@ -1,0 +1,91 @@
+Microsoft (R) Macro Assembler Version 6.11		    10/24/25 00:07:40
+tempfile.asm						     Page 1 - 1
+
+
+				.MODEL SMALL                 
+				.STACK 100h                   
+
+ 0000				.DATA
+ 0000 0D 0A 24			    newline DB 0Dh, 0Ah, '$'  ; 定义换行符，0Dh 是回车符，0Ah 是换行符，$ 是 DOS 输出字符串的结束符
+
+ 0000				.CODE
+ 0000				MAIN PROC
+ 0000  B8 ---- R		    MOV AX, @DATA             ; 将数据段基地址加载到 AX
+ 0003  8E D8			    MOV DS, AX                ; 将 AX 的值加载到数据段寄存器 DS
+ 0005  B9 001A			    MOV CX, 26                ; 初始化 CX 为 26，表示小写字母的总数
+ 0008  B0 61			    MOV AL, 'a'               ; 初始化 AL 为 'a'，即第一个小写字母
+
+ 000A				outer_loop:
+ 000A  51			    PUSH CX                   ; 保存外层循环的 CX，准备内层循环
+ 000B  B9 000D			    MOV CX, 13                ; 初始化 CX 为 13，表示每行输出 13 个字符
+ 000E  3C 7A			    CMP AL, 'z'               ; 检查 AL 中的值是否大于 'z'
+ 0010  77 1E			    JA end_loop               ; 如果 AL 已经超过 'z'，跳转到结束标签
+
+ 0012				inter_loop:
+ 0012  83 F9 00			    CMP CX, 0                 ; 检查内层循环是否结束
+ 0015  74 0B			    JE end_inner_loop         ; 如果 CX 为 0，则跳出内层循环
+ 0017  B4 02			    MOV AH, 02h               ; 设置 AH 为 02h，调用 DOS 的输出单个字符功能
+ 0019  8A D0			    MOV DL, AL                ; 将当前的字母存入 DL 准备输出
+ 001B  CD 21			    INT 21h                   ; 调用 DOS 中断 21h，输出字符
+ 001D  FE C0			    INC AL                    ; 递增 AL，指向下一个字母
+ 001F  49			    DEC CX                    ; 内层循环计数递减
+ 0020  EB F0			    JMP inter_loop            ; 跳转回内层循环继续
+
+ 0022				end_inner_loop:
+ 0022  B4 09			    MOV AH, 09h               ; 设置 AH 为 09h，调用 DOS 输出字符串功能
+ 0024  8D 16 0000 R		    LEA DX, newline           ; 将换行符的地址加载到 DX
+ 0028  CD 21			    INT 21h                   ; 调用 DOS 中断 21h，输出换行符
+ 002A  59			    POP CX                    ; 恢复外层循环的 CX
+ 002B  83 E9 0D			    SUB CX, 13                ; 减去已经打印的 13 个字符
+ 002E  7F DA			    JG outer_loop             ; 如果 CX > 0，继续外层循环
+
+ 0030				end_loop:
+ 0030  B4 4C			    MOV AH, 4Ch               ; 设置 AH 为 4Ch，调用 DOS 的程序退出功能
+ 0032  CD 21			    INT 21h                   ; 调用 DOS 中断 21h，程序结束
+
+ 0034				MAIN ENDP
+				END MAIN                      ; 程序结束
+Microsoft (R) Macro Assembler Version 6.11		    10/24/25 00:07:40
+tempfile.asm						     Symbols 2 - 1
+
+
+
+
+Segments and Groups:
+
+                N a m e                 Size     Length   Align   Combine Class
+
+DGROUP . . . . . . . . . . . . .	GROUP
+_DATA  . . . . . . . . . . . . .	16 Bit	 0003	  Word	  Public  'DATA'	
+STACK  . . . . . . . . . . . . .	16 Bit	 0100	  Para	  Stack	  'STACK'	 
+_TEXT  . . . . . . . . . . . . .	16 Bit	 0034	  Word	  Public  'CODE'	
+
+
+Procedures,  parameters and locals:
+
+                N a m e                 Type     Value    Attr
+
+MAIN . . . . . . . . . . . . . .	P Near	 0000	  _TEXT	Length= 0034 Public
+  outer_loop . . . . . . . . . .	L Near	 000A	  _TEXT	
+  inter_loop . . . . . . . . . .	L Near	 0012	  _TEXT	
+  end_inner_loop . . . . . . . .	L Near	 0022	  _TEXT	
+  end_loop . . . . . . . . . . .	L Near	 0030	  _TEXT	
+
+
+Symbols:
+
+                N a m e                 Type     Value    Attr
+
+@CodeSize  . . . . . . . . . . .	Number	 0000h	 
+@DataSize  . . . . . . . . . . .	Number	 0000h	 
+@Interface . . . . . . . . . . .	Number	 0000h	 
+@Model . . . . . . . . . . . . .	Number	 0002h	 
+@code  . . . . . . . . . . . . .	Text   	 _TEXT
+@data  . . . . . . . . . . . . .	Text   	 DGROUP
+@fardata?  . . . . . . . . . . .	Text   	 FAR_BSS
+@fardata . . . . . . . . . . . .	Text   	 FAR_DATA
+@stack . . . . . . . . . . . . .	Text   	 DGROUP
+newline  . . . . . . . . . . . .	Byte	 0000	  _DATA	
+
+	   0 Warnings
+	   0 Errors

@@ -1,0 +1,62 @@
+Microsoft (R) Macro Assembler Version 6.11		    10/26/25 15:12:39
+tempfile.asm						     Page 1 - 1
+
+
+ 0000				DATAS SEGMENT
+ 0000 48 65 6C 6C 6F 20		    Hello DB 'Hello world!', 0dh, 0ah, '$' 
+       77 6F 72 6C 64 21
+       0D 0A 24
+ 000F				DATAS ENDS
+
+				.MODEL SMALL
+				.STACK 100H
+
+ 0000				CODES SEGMENT
+
+ 0000				START:
+ 0000  B8 ---- R		    MOV AX,DATAS
+ 0003  8E D8			    MOV DS,AX
+ 0005  BA 0000 R		    MOV DX, offset Hello
+ 0008  B4 09			    MOV AH, 9
+ 000A  CD 21			    INT 21H
+ 000C  B4 4C			    MOV AH,4CH
+ 000E  CD 21			    INT 21H
+ 0010				CODES ENDS
+				    END START
+
+Microsoft (R) Macro Assembler Version 6.11		    10/26/25 15:12:39
+tempfile.asm						     Symbols 2 - 1
+
+
+
+
+Segments and Groups:
+
+                N a m e                 Size     Length   Align   Combine Class
+
+CODES  . . . . . . . . . . . . .	16 Bit	 0010	  Para	  Private 
+DATAS  . . . . . . . . . . . . .	16 Bit	 000F	  Para	  Private 
+DGROUP . . . . . . . . . . . . .	GROUP
+_DATA  . . . . . . . . . . . . .	16 Bit	 0000	  Word	  Public  'DATA'	
+STACK  . . . . . . . . . . . . .	16 Bit	 0100	  Para	  Stack	  'STACK'	 
+_TEXT  . . . . . . . . . . . . .	16 Bit	 0000	  Word	  Public  'CODE'	
+
+
+Symbols:
+
+                N a m e                 Type     Value    Attr
+
+@CodeSize  . . . . . . . . . . .	Number	 0000h	 
+@DataSize  . . . . . . . . . . .	Number	 0000h	 
+@Interface . . . . . . . . . . .	Number	 0000h	 
+@Model . . . . . . . . . . . . .	Number	 0002h	 
+@code  . . . . . . . . . . . . .	Text   	 _TEXT
+@data  . . . . . . . . . . . . .	Text   	 DGROUP
+@fardata?  . . . . . . . . . . .	Text   	 FAR_BSS
+@fardata . . . . . . . . . . . .	Text   	 FAR_DATA
+@stack . . . . . . . . . . . . .	Text   	 DGROUP
+Hello  . . . . . . . . . . . . .	Byte	 0000	  DATAS	
+START  . . . . . . . . . . . . .	L Near	 0000	  CODES	
+
+	   0 Warnings
+	   0 Errors

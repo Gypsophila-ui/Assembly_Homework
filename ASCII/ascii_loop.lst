@@ -1,0 +1,86 @@
+Microsoft (R) Macro Assembler Version 6.11		    10/24/25 00:03:35
+tempfile.asm						     Page 1 - 1
+
+
+				.MODEL SMALL
+				.STACK 100h
+
+ 0000				.DATA
+ 0000 0D 0A 24			    linebreak DB 0Dh, 0Ah, '$'
+
+ 0000				.CODE
+ 0000				MAIN PROC
+ 0000  B8 ---- R		    MOV AX, @DATA
+ 0003  8E D8			    MOV DS, AX
+ 0005  B9 001A			    MOV CX, 26
+ 0008  B0 61			    MOV AL, 'a'
+
+ 000A				outer_loop:
+ 000A  51			    PUSH CX
+ 000B  B9 000D			    MOV CX, 13  ;初始化内循环每行输出13个字母
+ 000E  3C 7A			    CMP AL, 'z' ;判断是否到了z，到了即跳转
+ 0010  77 18			    JA end_loop
+
+ 0012				inter_loop:
+ 0012  B4 02			    MOV AH, 02h
+ 0014  8A D0			    MOV DL, AL
+ 0016  CD 21			    INT 21h
+ 0018  FE C0			    INC AL
+ 001A  E2 F6			    LOOP inter_loop
+ 001C  B4 09			    MOV AH, 09h
+ 001E  8D 16 0000 R		    LEA DX, linebreak
+ 0022  CD 21			    INT 21h
+ 0024  59			    POP CX
+ 0025  83 E9 0D			    SUB CX, 13
+ 0028  75 E0			    JNZ outer_loop
+
+ 002A				end_loop:
+ 002A  B4 4C			    MOV AH, 4Ch
+ 002C  CD 21			    INT 21h
+
+ 002E				MAIN ENDP
+				END MAIN
+
+Microsoft (R) Macro Assembler Version 6.11		    10/24/25 00:03:35
+tempfile.asm						     Symbols 2 - 1
+
+
+
+
+Segments and Groups:
+
+                N a m e                 Size     Length   Align   Combine Class
+
+DGROUP . . . . . . . . . . . . .	GROUP
+_DATA  . . . . . . . . . . . . .	16 Bit	 0003	  Word	  Public  'DATA'	
+STACK  . . . . . . . . . . . . .	16 Bit	 0100	  Para	  Stack	  'STACK'	 
+_TEXT  . . . . . . . . . . . . .	16 Bit	 002E	  Word	  Public  'CODE'	
+
+
+Procedures,  parameters and locals:
+
+                N a m e                 Type     Value    Attr
+
+MAIN . . . . . . . . . . . . . .	P Near	 0000	  _TEXT	Length= 002E Public
+  outer_loop . . . . . . . . . .	L Near	 000A	  _TEXT	
+  inter_loop . . . . . . . . . .	L Near	 0012	  _TEXT	
+  end_loop . . . . . . . . . . .	L Near	 002A	  _TEXT	
+
+
+Symbols:
+
+                N a m e                 Type     Value    Attr
+
+@CodeSize  . . . . . . . . . . .	Number	 0000h	 
+@DataSize  . . . . . . . . . . .	Number	 0000h	 
+@Interface . . . . . . . . . . .	Number	 0000h	 
+@Model . . . . . . . . . . . . .	Number	 0002h	 
+@code  . . . . . . . . . . . . .	Text   	 _TEXT
+@data  . . . . . . . . . . . . .	Text   	 DGROUP
+@fardata?  . . . . . . . . . . .	Text   	 FAR_BSS
+@fardata . . . . . . . . . . . .	Text   	 FAR_DATA
+@stack . . . . . . . . . . . . .	Text   	 DGROUP
+linebreak  . . . . . . . . . . .	Byte	 0000	  _DATA	
+
+	   0 Warnings
+	   0 Errors
