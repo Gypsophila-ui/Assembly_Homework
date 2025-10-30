@@ -17,7 +17,7 @@ START:
     MOV AH, 09h
     INT 21H
 
-    XOR AX, AX       ; 清空AX用于结果
+    XOR CX, CX       ; 清空CX用于结果
     
 READ_LOOP:
     MOV AH, 01H      ; 读键盘字符
@@ -31,7 +31,7 @@ READ_LOOP:
     MOV AX, CX
     MOV CX, 10
     MUL CX
-    ADD AX, BX       ;; AX += 当前数字
+    ADD AX, BX       ; AX += 当前数字
     MOV CX, AX     
     JMP READ_LOOP
 
@@ -86,6 +86,7 @@ PRINT_LOOP:
 PRINT_DECIMAL ENDP
 
 END START
+
 
 
 
