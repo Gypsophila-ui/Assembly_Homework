@@ -1,0 +1,108 @@
+Microsoft (R) Macro Assembler Version 6.11		    11/20/25 16:05:40
+tempfile.asm						     Page 1 - 1
+
+
+				.MODEL small
+				.STACK 100h
+ 0000				.DATA
+ 0000 50 72 65 73 73 20		MSG DB 'Press keys, press SHIFT to exit...', 0Dh,0Ah, '$'
+       6B 65 79 73 2C 20
+       70 72 65 73 73 20
+       53 48 49 46 54 20
+       74 6F 20 65 78 69
+       74 2E 2E 2E 0D 0A
+       24
+
+ 0000				.CODE
+ 0000				START:
+ 0000  B8 ---- R		    MOV AX, @DATA
+ 0003  8E D8			    MOV DS, AX
+
+ 0005  8D 36 0000 R		    LEA SI, MSG
+ 0009				PRINT_MSG:
+ 0009  AC			    LODSB                  ; AL = [SI], SI++
+ 000A  3C 24			    CMP AL, '$'
+ 000C  74 0A			    JE MAIN_LOOP
+ 000E  B4 0E			    MOV AH, 0Eh
+ 0010  B7 00			    MOV BH, 0
+ 0012  B3 07			    MOV BL, 7
+ 0014  CD 10			    INT 10h
+ 0016  EB F1			    JMP PRINT_MSG
+
+				;====================================
+				; 主循环：读取按键 → 显示 → 判断是否 SHIFT
+				;====================================
+ 0018				MAIN_LOOP:
+
+ 0018				WAIT_KEY:
+ 0018  B4 00			    MOV AH, 00h
+ 001A  CD 16			    INT 16h             ; AL = ASCII, AH = Scan code
+
+				    ; 判断是否按下左或右 Shift
+				    ; 左 Shift 扫描码 = 2Ah
+				    ; 右 Shift 扫描码 = 36h
+ 001C  80 FC 2A			    CMP AH, 2Ah
+ 001F  74 13			    JE EXIT_PROGRAM
+ 0021  80 FC 36			    CMP AH, 36h
+ 0024  74 0E			    JE EXIT_PROGRAM
+
+				    ; 显示按下的字符（如果 AL 不为 0）
+ 0026  3C 00			    CMP AL, 0
+ 0028  74 EE			    JE MAIN_LOOP        ; 无 ASCII（功能键）则忽略
+
+ 002A  B4 0E			    MOV AH, 0Eh
+ 002C  B7 00			    MOV BH, 0
+ 002E  B3 07			    MOV BL, 7
+ 0030  CD 10			    INT 10h
+
+ 0032  EB E4			    JMP MAIN_LOOP
+
+
+				;====================================
+				; 程序结束
+				;====================================
+ 0034				EXIT_PROGRAM:
+				    ; 正常退出（不能用 INT 21h，直接停机）
+ 0034  F4			    HLT
+ 0035  EB FD			    JMP EXIT_PROGRAM     ; 防止继续执行
+
+				END START
+
+Microsoft (R) Macro Assembler Version 6.11		    11/20/25 16:05:40
+tempfile.asm						     Symbols 2 - 1
+
+
+
+
+Segments and Groups:
+
+                N a m e                 Size     Length   Align   Combine Class
+
+DGROUP . . . . . . . . . . . . .	GROUP
+_DATA  . . . . . . . . . . . . .	16 Bit	 0025	  Word	  Public  'DATA'	
+STACK  . . . . . . . . . . . . .	16 Bit	 0100	  Para	  Stack	  'STACK'	 
+_TEXT  . . . . . . . . . . . . .	16 Bit	 0037	  Word	  Public  'CODE'	
+
+
+Symbols:
+
+                N a m e                 Type     Value    Attr
+
+@CodeSize  . . . . . . . . . . .	Number	 0000h	 
+@DataSize  . . . . . . . . . . .	Number	 0000h	 
+@Interface . . . . . . . . . . .	Number	 0000h	 
+@Model . . . . . . . . . . . . .	Number	 0002h	 
+@code  . . . . . . . . . . . . .	Text   	 _TEXT
+@data  . . . . . . . . . . . . .	Text   	 DGROUP
+@fardata?  . . . . . . . . . . .	Text   	 FAR_BSS
+@fardata . . . . . . . . . . . .	Text   	 FAR_DATA
+@stack . . . . . . . . . . . . .	Text   	 DGROUP
+EXIT_PROGRAM . . . . . . . . . .	L Near	 0034	  _TEXT	
+MAIN_LOOP  . . . . . . . . . . .	L Near	 0018	  _TEXT	
+MSG  . . . . . . . . . . . . . .	Byte	 0000	  _DATA	
+PRINT_MSG  . . . . . . . . . . .	L Near	 0009	  _TEXT	
+START  . . . . . . . . . . . . .	L Near	 0000	  _TEXT	
+WAIT_KEY . . . . . . . . . . . .	L Near	 0018	  _TEXT	
+
+	   0 Warnings
+	   0 Errors

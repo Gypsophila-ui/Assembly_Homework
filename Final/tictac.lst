@@ -1,0 +1,336 @@
+Microsoft (R) Macro Assembler Version 6.11		    12/06/25 00:24:40
+tempfile.asm						     Page 1 - 1
+
+
+				.model small
+				.stack 100h
+ 0000				.data
+ 0000  0009 [			board     db 9 dup(0)    ; 0=�? 1=X, 2=O
+        00
+       ]
+ 0009 45 6E 74 65 72 20		prompt    db 'Enter position (1-9): $'
+       70 6F 73 69 74 69
+       6F 6E 20 28 31 2D
+       39 29 3A 20 24
+ 0020 50 6C 61 79 65 72		win_msg   db 'Player $'
+       20 24
+ 0028 20 77 69 6E 73 21		win_msg2  db ' wins!$'
+       24
+ 002F 44 72 61 77 21 24		draw_msg  db 'Draw!$'
+ 0035 49 6E 76 61 6C 69		invalid_msg db 'Invalid input. Enter 1-9.$'
+       64 20 69 6E 70 75
+       74 2E 20 45 6E 74
+       65 72 20 31 2D 39
+       2E 24
+ 004F 0A 0D 24			newline_msg   db 10,13,'$' 
+ 0052 01			player    db 1            ; 1=X, 2=O
+
+ 0000				.code
+ 0000				start:
+ 0000  B8 ---- R		    mov ax, @data
+ 0003  8E D8			    mov ds, ax
+ 0005  8E C0			    mov es, ax
+
+				    ; 初始化棋�?
+ 0007  8D 36 0000 R		    lea si, board
+ 000B  B9 0009			    mov cx, 9
+ 000E  B0 00			    mov al, 0
+ 0010				init_loop:
+ 0010  88 04			    mov [si], al
+ 0012  46			    inc si
+ 0013  E2 FB			    loop init_loop
+
+				    ; 显示初始棋盘
+ 0015  E8 00AA			    call display_board
+
+ 0018				game_loop:
+				    ; 输入提示
+ 0018  8D 16 0009 R		    lea dx, prompt
+ 001C  B4 09			    mov ah, 9
+ 001E  CD 21			    int 21h
+
+				    ; 读取输入
+ 0020  B4 01			    mov ah, 1
+ 0022  CD 21			    int 21h
+ 0024  3C 31			    cmp al, '1'
+ 0026  72 40			    jb invalid_input
+ 0028  3C 39			    cmp al, '9'
+ 002A  77 3C			    ja invalid_input
+
+ 002C  32 E4			    xor ah, ah
+
+				    ; 转换�?-8索引
+ 002E  2C 30			    sub al, '0'
+ 0030  FE C8			    dec al
+
+				    ; 检查位�?
+ 0032  8D 36 0000 R		    lea si, board
+ 0036  03 F0			    add si, ax
+ 0038  80 3C 00			    cmp byte ptr [si], 0
+ 003B  75 2B			    jnz invalid_input
+
+				    ; 标记棋盘
+ 003D  8A 1E 0052 R		    mov bl, player
+ 0041  88 1C			    mov [si], bl
+
+				    ; 显示更新
+ 0043  E8 007C			    call display_board
+
+				    ; 检查胜�?
+ 0046  E8 00C2			    call check_win
+ 0049  3C 00			    cmp al, 0
+ 004B  74 25			    je check_draw
+				    ; 显示胜利
+ 004D  8D 16 0020 R		    lea dx, win_msg
+ 0051  B4 09			    mov ah, 9
+ 0053  CD 21			    int 21h
+ 0055  8A D0			    mov dl, al
+ 0057  80 C2 30			    add dl, '0'
+ 005A  B4 02			    mov ah, 2
+ 005C  CD 21			    int 21h
+ 005E  8D 16 0028 R		    lea dx, win_msg2
+ 0062  B4 09			    mov ah, 9
+ 0064  CD 21			    int 21h
+ 0066  EB 55			    jmp game_end
+
+ 0068				invalid_input:
+ 0068  8D 16 0035 R		    lea dx, invalid_msg
+ 006C  B4 09			    mov ah, 9
+ 006E  CD 21			    int 21h
+ 0070  EB A6			    jmp game_loop
+
+ 0072				check_draw:
+ 0072  8D 36 0000 R		    lea si, board
+ 0076  B9 0009			    mov cx, 9
+ 0079  BA 0000			    mov dx, 0          ; dx = 空格数量
+
+ 007C				cd_loop:
+ 007C  80 3C 00			    cmp byte ptr [si], 0
+ 007F  75 01			    jnz cd_not_empty
+ 0081  42			    inc dx
+ 0082				cd_not_empty:
+ 0082  46			    inc si
+ 0083  E2 F7			    loop cd_loop
+
+ 0085  83 FA 00			    cmp dx, 0
+ 0088  74 29			    je draw            ; 平局：没有空�?
+
+				    ; 切换玩家
+ 008A  FE 06 0052 R		    inc player
+ 008E  80 3E 0052 R 03		    cmp player, 3
+ 0093  75 83			    jne game_loop
+ 0095  C6 06 0052 R 01		    mov player, 1
+ 009A  E9 FF7B			    jmp game_loop
+
+
+				    ; 切换玩家
+ 009D  FE 06 0052 R		    inc player
+ 00A1  80 3E 0052 R 03		    cmp player, 3
+ 00A6  77 03			    ja reset_player
+ 00A8  E9 FF6D			    jmp game_loop
+
+ 00AB				reset_player:
+ 00AB  C6 06 0052 R 01		    mov player, 1
+ 00B0  E9 FF65			    jmp game_loop
+
+ 00B3				draw:
+ 00B3  8D 16 002F R		    lea dx, draw_msg
+ 00B7  B4 09			    mov ah, 9
+ 00B9  CD 21			    int 21h
+ 00BB  EB 00			    jmp game_end
+
+
+ 00BD				game_end:
+ 00BD  B8 4C00			    mov ax, 4C00h
+ 00C0  CD 21			    int 21h
+
+				; 显示棋盘 (3x3)
+ 00C2				display_board proc
+				     ; 先打印换行，否则会和输入值在同一�?
+ 00C2  8D 16 004F R		    lea dx, newline_msg
+ 00C6  B4 09			    mov ah, 9
+ 00C8  CD 21			    int 21h
+
+ 00CA  8D 36 0000 R		    lea si, board
+ 00CE  B9 0009			    mov cx, 9
+ 00D1  BF 0000			    mov di, 0
+ 00D4				display_row:
+ 00D4  8A 04			    mov al, [si]
+ 00D6  3C 00			    cmp al, 0
+ 00D8  74 0A			    jz empty_cell
+ 00DA  3C 01			    cmp al, 1
+ 00DC  74 0A			    jz player1
+ 00DE  3C 02			    cmp al, 2
+ 00E0  74 0A			    jz player2
+ 00E2  EB 0A			    jmp display_cell
+
+ 00E4				empty_cell:
+ 00E4  B0 20			    mov al, ' '
+ 00E6  EB 06			    jmp display_cell
+
+ 00E8				player1:
+ 00E8  B0 58			    mov al, 'X'
+ 00EA  EB 02			    jmp display_cell
+
+ 00EC				player2:
+ 00EC  B0 4F			    mov al, 'O'
+
+ 00EE				display_cell:
+ 00EE  8A D0			    mov dl, al
+ 00F0  B4 02			    mov ah, 2
+ 00F2  CD 21			    int 21h
+
+				    ; �?个格子换�?
+ 00F4  47			    inc di
+ 00F5  83 FF 03			    cmp di, 3
+ 00F8  74 02			    jz newline
+ 00FA  EB 0B			    jmp continue_row
+
+ 00FC				newline:
+ 00FC  8D 16 004F R		    lea dx, newline_msg
+ 0100  B4 09			    mov ah, 9
+ 0102  CD 21			    int 21h
+ 0104  BF 0000			    mov di, 0
+
+ 0107				continue_row:
+ 0107  46			    inc si
+ 0108  E2 CA			    loop display_row
+ 010A  C3			    ret
+ 010B				display_board endp
+
+				; 检查胜�?(返回: 0=�? 1=X, 2=O)
+ 010B				check_win proc
+				    ; 检查行
+ 010B  8D 36 0000 R		    lea si, board
+ 010F  B9 0003			    mov cx, 3
+ 0112				check_row:
+ 0112  8A 04			    mov al, [si]
+ 0114  3C 00			    cmp al, 0
+ 0116  74 0D			    jz next_row
+ 0118  38 44 01			    cmp byte ptr [si+1], al
+ 011B  75 08			    jnz next_row
+ 011D  38 44 02			    cmp byte ptr [si+2], al
+ 0120  75 03			    jnz next_row
+ 0122  8A 04			    mov al, [si]
+ 0124  C3			    ret
+ 0125				next_row:
+ 0125  83 C6 03			    add si, 3
+ 0128  E2 E8			    loop check_row
+
+				    ; 检查列
+ 012A  B9 0003			    mov cx, 3
+ 012D  BE 0000			    mov si, 0
+ 0130				check_col:
+ 0130  8A 84 0000 R		    mov al, [board+si]
+ 0134  3C 00			    cmp al, 0
+ 0136  74 11			    jz next_col
+ 0138  38 84 0003 R		    cmp byte ptr [board+si+3], al
+ 013C  75 0B			    jnz next_col
+ 013E  38 84 0006 R		    cmp byte ptr [board+si+6], al
+ 0142  75 05			    jnz next_col
+ 0144  8A 84 0000 R		    mov al, [board+si]
+ 0148  C3			    ret
+ 0149				next_col:
+ 0149  46			    inc si
+ 014A  E2 E4			    loop check_col
+
+				    ; 检查对角线 (左上→右�?
+ 014C  A0 0000 R		    mov al, [board]
+ 014F  3C 00			    cmp al, 0
+ 0151  74 10			    jz check_diag2
+ 0153  38 06 0004 R		    cmp byte ptr [board+4], al
+ 0157  75 0A			    jnz check_diag2
+ 0159  38 06 0008 R		    cmp byte ptr [board+8], al
+ 015D  75 04			    jnz check_diag2
+ 015F  A0 0000 R		    mov al, [board]
+ 0162  C3			    ret
+
+ 0163				check_diag2:
+				    ; 检查对角线 (右上→左�?
+ 0163  A0 0002 R		    mov al, [board+2]
+ 0166  3C 00			    cmp al, 0
+ 0168  74 10			    jz no_win
+ 016A  38 06 0004 R		    cmp byte ptr [board+4], al
+ 016E  75 0A			    jnz no_win
+ 0170  38 06 0006 R		    cmp byte ptr [board+6], al
+ 0174  75 04			    jnz no_win
+ 0176  A0 0002 R		    mov al, [board+2]
+ 0179  C3			    ret
+
+ 017A				no_win:
+ 017A  32 C0			    xor al, al
+ 017C  C3			    ret
+ 017D				check_win endp
+
+				end start
+Microsoft (R) Macro Assembler Version 6.11		    12/06/25 00:24:40
+tempfile.asm						     Symbols 2 - 1
+
+
+
+
+Segments and Groups:
+
+                N a m e                 Size     Length   Align   Combine Class
+
+DGROUP . . . . . . . . . . . . .	GROUP
+_DATA  . . . . . . . . . . . . .	16 Bit	 0053	  Word	  Public  'DATA'	
+STACK  . . . . . . . . . . . . .	16 Bit	 0100	  Para	  Stack	  'STACK'	 
+_TEXT  . . . . . . . . . . . . .	16 Bit	 017D	  Word	  Public  'CODE'	
+
+
+Procedures,  parameters and locals:
+
+                N a m e                 Type     Value    Attr
+
+check_win  . . . . . . . . . . .	P Near	 010B	  _TEXT	Length= 0072 Public
+  check_row  . . . . . . . . . .	L Near	 0112	  _TEXT	
+  next_row . . . . . . . . . . .	L Near	 0125	  _TEXT	
+  check_col  . . . . . . . . . .	L Near	 0130	  _TEXT	
+  next_col . . . . . . . . . . .	L Near	 0149	  _TEXT	
+  check_diag2  . . . . . . . . .	L Near	 0163	  _TEXT	
+  no_win . . . . . . . . . . . .	L Near	 017A	  _TEXT	
+display_board  . . . . . . . . .	P Near	 00C2	  _TEXT	Length= 0049 Public
+  display_row  . . . . . . . . .	L Near	 00D4	  _TEXT	
+  empty_cell . . . . . . . . . .	L Near	 00E4	  _TEXT	
+  player1  . . . . . . . . . . .	L Near	 00E8	  _TEXT	
+  player2  . . . . . . . . . . .	L Near	 00EC	  _TEXT	
+  display_cell . . . . . . . . .	L Near	 00EE	  _TEXT	
+  newline  . . . . . . . . . . .	L Near	 00FC	  _TEXT	
+  continue_row . . . . . . . . .	L Near	 0107	  _TEXT	
+
+
+Symbols:
+
+                N a m e                 Type     Value    Attr
+
+@CodeSize  . . . . . . . . . . .	Number	 0000h	 
+@DataSize  . . . . . . . . . . .	Number	 0000h	 
+@Interface . . . . . . . . . . .	Number	 0000h	 
+@Model . . . . . . . . . . . . .	Number	 0002h	 
+@code  . . . . . . . . . . . . .	Text   	 _TEXT
+@data  . . . . . . . . . . . . .	Text   	 DGROUP
+@fardata?  . . . . . . . . . . .	Text   	 FAR_BSS
+@fardata . . . . . . . . . . . .	Text   	 FAR_DATA
+@stack . . . . . . . . . . . . .	Text   	 DGROUP
+board  . . . . . . . . . . . . .	Byte	 0000	  _DATA	
+cd_loop  . . . . . . . . . . . .	L Near	 007C	  _TEXT	
+cd_not_empty . . . . . . . . . .	L Near	 0082	  _TEXT	
+check_draw . . . . . . . . . . .	L Near	 0072	  _TEXT	
+draw_msg . . . . . . . . . . . .	Byte	 002F	  _DATA	
+draw . . . . . . . . . . . . . .	L Near	 00B3	  _TEXT	
+game_end . . . . . . . . . . . .	L Near	 00BD	  _TEXT	
+game_loop  . . . . . . . . . . .	L Near	 0018	  _TEXT	
+init_loop  . . . . . . . . . . .	L Near	 0010	  _TEXT	
+invalid_input  . . . . . . . . .	L Near	 0068	  _TEXT	
+invalid_msg  . . . . . . . . . .	Byte	 0035	  _DATA	
+newline_msg  . . . . . . . . . .	Byte	 004F	  _DATA	
+player . . . . . . . . . . . . .	Byte	 0052	  _DATA	
+prompt . . . . . . . . . . . . .	Byte	 0009	  _DATA	
+reset_player . . . . . . . . . .	L Near	 00AB	  _TEXT	
+start  . . . . . . . . . . . . .	L Near	 0000	  _TEXT	
+win_msg2 . . . . . . . . . . . .	Byte	 0028	  _DATA	
+win_msg  . . . . . . . . . . . .	Byte	 0020	  _DATA	
+
+	   0 Warnings
+	   0 Errors
